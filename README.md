@@ -6,6 +6,12 @@ Zręcznościowa gra 3D w przeglądarce, inspirowana grą Sven Bømwøllen (2002)
 
 > **Ostrzeżenie:** treść nieprzyzwoita, wulgaryzmy – gra tylko dla dorosłych. Przekleństwa można wyłączyć w ustawieniach.
 
+## Wesprzyj autora
+
+<a href="https://buycoffee.to/menel-records"><img src="assets/grafika/menel-records.png" width="80" alt="Menel Records"></a>
+
+Podoba Ci się gra? [**Postaw kawę dla menel-records**](https://buycoffee.to/menel-records) – w prosty sposób, bez rejestracji, bezpiecznie.
+
 ## Jak uruchomić
 
 Gra to jeden plik `index.html`. Muzyka, nagrania i plakat są w nim zapisane, więc nie potrzeba serwera ani instalacji.
