@@ -1,0 +1,16 @@
+{
+  "name": "Czarny baran",
+  "short_name": "Czarny baran",
+  "description": "Gra 3D w przeglądarce – oczaruj owce, zanim dorwie cię pastuch. Tylko dla dorosłych.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#16130f",
+  "theme_color": "#9b2b1f",
+  "icons": [
+    {"src": "assets/grafika/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/grafika/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
