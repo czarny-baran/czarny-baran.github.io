@@ -311,7 +311,7 @@ function squeal(x,z,vol=.5){if(!ok())return;const t=ac.currentTime,dst=out(x,z,.
 function moo(x,z,o={}){if(!ok())return;const t=ac.currentTime,d=o.dur||1.3,f0=o.f0||110,dst=out(x,z,1.4,o.vol||.6,.8),s2=osc('sawtooth',f0),s3=osc('sawtooth',f0*1.006),lp=filt('lowpass',300,4),f2=filt('bandpass',750,5),g=ac.createGain();
  for(const q of[s2,s3]){q.frequency.setValueAtTime(f0*.95,t);q.frequency.linearRampToValueAtTime(f0*(o.up||1.05),t+d*.35);q.frequency.linearRampToValueAtTime(f0*.85,t+d)}lp.frequency.setValueAtTime(250,t);lp.frequency.linearRampToValueAtTime(900,t+d*.4);lp.frequency.linearRampToValueAtTime(400,t+d);
  s2.connect(lp);s3.connect(lp);lp.connect(g);s2.connect(f2);f2.connect(g);g.connect(dst);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.12);g.gain.setValueAtTime(.8,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d);for(const q of[s2,s3]){q.start(t);q.stop(t+d+.05)}}
-function voice(e,k){AVOL=e.kind&&e.kind!=='sheep'?1.1:.85;try{voice0(e,k)}finally{AVOL=1}}
+function voice(e,k){AVOL=({cow:1.265,pig:1.21,goat:1.21})[e.kind]||.85;try{voice0(e,k)}finally{AVOL=1}}
 function voice0(e,k){if(!ac||!ok())return;const x=e.x,z=e.z,v=e.voice;e.lb=clock+.4;
  if(e.kind&&e.kind!=='sheep'&&k!=='woo'){const key=e.kind+'_'+(k==='scared'||k==='angry'?'scared':k==='happy'?'happy':'eat'),b=pick(SB[key]||[]);if(b){clip(b,x,z,1,k==='angry'?1.1:.95,false,.7,k==='angry'?.85:R(.95,1.05));e.lb=clock+Math.min(1.2,b.duration);return}}
  if(e.kind==='pig'){if(k==='scared'||k==='angry')squeal(x,z,k==='angry'?.7:.55);else if(k==='happy')oink(x,z,{n:5,f0:v*.8,len:.2,vol:.6});else oink(x,z,{n:k==='woo'?1:2,f0:v});return}
@@ -859,7 +859,7 @@ function update(dt){const p=G.p,D=G.D,L=D.eff;
   }
   else{if(en.intro>0){en.intro-=dt;if(en.intro<=0){bark(en.x,en.z,3,.6);text('Hau! Hau!',en.x,en.z,2)}}if(en.st==='sleep'){en.t-=dt;if(en.t<=0||(vis&&d<3.2)){if(en.snd){en.snd.stop();en.snd=null}en.sl=R(10,18);if(vis&&d<3.2){en.st='chase';en.ch=0;en.bk=R(.7,1.2);bark(en.x,en.z,3,.7);text('Hau! Hau!',en.x,en.z,2)}else en.st='walk'}continue}
    if(en.tired>0){en.tired-=dt;continue}
-   if(en.st==='chase'){en.ch+=dt;en.called=(en.called||0)-dt;if(!vis||(d>15&&en.called<=0)||en.ch>(en.called>0?7:D.dogTire||(en.podh?10:4.5))){if(en.ch>=(D.dogTire||4.5)&&!en.podh){en.tired=2.6;pant(en.x,en.z,2.6)}en.st='walk';en.ch=0}else{steer(en,p.x,p.z,Math.min(5.6+L*.2,7.1)*(en.podh?.88:1)*(D.dogSpd||1),dt);en.bk-=dt;if(en.bk<=0){en.bk=R(.7,1.4);bark(en.x,en.z,1+(Math.random()*2|0),.55)}}}
+   if(en.st==='chase'){en.ch+=dt;en.called=(en.called||0)-dt;if(!vis||(d>15&&en.called<=0)||en.ch>(en.called>0?7:D.dogTire||(en.podh?10:4.5))){if(en.ch>=(D.dogTire||4.5)&&!en.podh){en.tired=2.6;pant(en.x,en.z,2.6)}en.st='walk';en.ch=0}else{steer(en,p.x,p.z,Math.min(5.6+L*.2,7.1)*(en.podh?.79:1)*(D.dogSpd||1),dt);en.bk-=dt;if(en.bk<=0){en.bk=R(.7,1.4);bark(en.x,en.z,1+(Math.random()*2|0),.55)}}}
    else{en.sl-=dt;if(en.sl<=0){en.st='sleep';en.t=R(5,9);en.snd=dogSleep(en.x,en.z);text('Zzz',en.x,en.z,1.8,'#dfe8ff');continue}if(vis&&!(en.lost>0)&&d<9*(1-.45*fogK)*D.sight){tipMsg('dog','Pies goni! Po chwili się zmęczy – biegnij, aż zacznie dyszeć.');en.st='chase';en.ch=0;en.bk=R(.7,1.2);bark(en.x,en.z,R(2,4)|0);text('Hau! Hau!',en.x,en.z,2)}else wander(en,2.8,dt)}}
   if(vis&&d<1.45&&!(p.dashT>0)){caught();if(st!=='play')return;break}}
  if(G.bait){G.bait.t-=dt;G.bait.m.rotation.y+=dt;if(G.bait.t<=0){lvl.remove(G.bait.m);G.bait=null}}
