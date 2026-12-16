@@ -17,7 +17,7 @@ Podoba Ci się gra? [**Postaw kawę dla menel-records**](https://buycoffee.to/me
 Gra to jeden plik `index.html`. Muzyka, nagrania i plakat są w nim zapisane, więc nie potrzeba serwera ani instalacji.
 
 - **Lokalnie:** otwórz `index.html` w przeglądarce (Chrome, Edge, Firefox, Safari). Potrzebny jest internet, bo silnik 3D (Three.js r128) i czcionki ładują się z CDN.
-- **GitHub Pages:** w repozytorium wejdź w *Settings → Pages*, jako źródło wybierz gałąź `main` i folder `/ (root)`. Po chwili gra będzie dostępna pod adresem `https://menel75-max.github.io/czarny-baran/`.
+- **GitHub Pages:** w repozytorium wejdź w *Settings → Pages*, jako źródło wybierz gałąź `main` i folder `/ (root)`. Po chwili gra będzie dostępna pod adresem `https://czarny-baran.github.io/`.
 
 ## Sterowanie
 
