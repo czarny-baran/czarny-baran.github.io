@@ -71,6 +71,7 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif}
 @keyframes ban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,30,15,.5);z-index:5}
 #ov[hidden]{display:none}
+.ldb{height:8px;border-radius:9px;background:#e8e0d0;overflow:hidden;margin:10px auto 2px;max-width:240px}.ldb i{display:block;height:100%;width:40%;border-radius:9px;background:var(--red);animation:ldb 1.1s ease-in-out infinite alternate}@keyframes ldb{to{transform:translateX(150%)}}
 .card{background:#fffdf6;color:#1d1a17;border-radius:16px;padding:22px 24px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 0 #6e1d14,0 20px 40px rgba(0,0,0,.3);border:4px solid #1d1a17;max-height:100%;overflow:auto}
 .card h2{margin:0 0 6px;font-size:34px;line-height:1.05;color:var(--red)}
 .card p{margin:6px 0;font-size:15px}
@@ -152,7 +153,9 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif}
       <button class="tb w" id="bD">Zryw</button>
       <button class="tb" id="bA">Zaloty</button>
     </div>
-    <div id="ov"><div class="card" id="card"><h2>Czarny baran</h2><p>Ładowanie silnika 3D…</p></div><div class="mn" id="mn" hidden></div></div>
+    <div id="ov"><div class="card" id="card"><h2>Czarny baran</h2><p id="ldm" style="min-height:2.6em;transition:opacity .25s">Ładowanie silnika 3D…</p><div class="ldb"><i></i></div></div><div class="mn" id="mn" hidden></div></div>
+<script>(function(){const M=['Pastuch Zdzisiek szuka okularów…','Baran myje rogi…','Owce udają, że nie patrzą…','Pies liczy owce i zasypia…','Baca kroi oscypka…','Bimber dojrzewa w piwnicy…','Bocian wraca z Afryki…','Wiatr czesze trawę…','Krowa zastanawia się nad życiem…','Koza zjada instrukcję obsługi…','Świnia trenuje kwiczenie…','Mgła schodzi z gór…','Pastuch rozgrzewa gardło do przekleństw…','Baran ćwiczy uwodzicielskie spojrzenie…','Ukrywamy przed pastuchem czapkę niewidkę…','Pompujemy stawy wodą…','UFO parkuje za stodołą…'];
+for(let i=M.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[M[i],M[j]]=[M[j],M[i]]}let k=0;const t=setInterval(()=>{const el=document.getElementById('ldm');if(!el){clearInterval(t);return}el.style.opacity=0;setTimeout(()=>{el.textContent=M[k++%M.length];el.style.opacity=1},250)},1400)})()</script>
   </div>
 </div>
 
@@ -206,7 +209,7 @@ function mkNoise(k){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate)
  return b}
 function mkIR(sec){const n=ac.sampleRate*sec|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){lp=lp*.55+(Math.random()*2-1)*.45;d[i]=i<ac.sampleRate*.015?0:lp*Math.pow(1-i/n,3.4)}}return b}
 function setPos(p,x,y,z,smooth){if(p.positionX){if(smooth){const t=ac.currentTime;p.positionX.setTargetAtTime(x,t,.06);p.positionY.setTargetAtTime(y,t,.06);p.positionZ.setTargetAtTime(z,t,.06)}else{p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z}}else p.setPosition(x,y,z)}
-function out(x,z,y=1,vol=1,rev=.6){const g=ac.createGain();g.gain.value=vol;let last=g;
+let AVOL=1;function out(x,z,y=1,vol=1,rev=.6){const g=ac.createGain();g.gain.value=vol*AVOL;let last=g;
  if(x!=null){const p=ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=3.5;p.rolloffFactor=1.15;p.maxDistance=90;setPos(p,x,y,z);g.connect(p);last=p;g.p=p}
  last.connect(bus);if(rev){const s=ac.createGain();s.gain.value=rev;last.connect(s);s.connect(revIn)}return g}
 function osc(type,f){const o=ac.createOscillator();o.type=type;o.frequency.value=f;return o}
@@ -308,7 +311,8 @@ function squeal(x,z,vol=.5){if(!ok())return;const t=ac.currentTime,dst=out(x,z,.
 function moo(x,z,o={}){if(!ok())return;const t=ac.currentTime,d=o.dur||1.3,f0=o.f0||110,dst=out(x,z,1.4,o.vol||.6,.8),s2=osc('sawtooth',f0),s3=osc('sawtooth',f0*1.006),lp=filt('lowpass',300,4),f2=filt('bandpass',750,5),g=ac.createGain();
  for(const q of[s2,s3]){q.frequency.setValueAtTime(f0*.95,t);q.frequency.linearRampToValueAtTime(f0*(o.up||1.05),t+d*.35);q.frequency.linearRampToValueAtTime(f0*.85,t+d)}lp.frequency.setValueAtTime(250,t);lp.frequency.linearRampToValueAtTime(900,t+d*.4);lp.frequency.linearRampToValueAtTime(400,t+d);
  s2.connect(lp);s3.connect(lp);lp.connect(g);s2.connect(f2);f2.connect(g);g.connect(dst);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.12);g.gain.setValueAtTime(.8,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d);for(const q of[s2,s3]){q.start(t);q.stop(t+d+.05)}}
-function voice(e,k){if(!ac||!ok())return;const x=e.x,z=e.z,v=e.voice;e.lb=clock+.4;
+function voice(e,k){AVOL=e.kind&&e.kind!=='sheep'?1.1:.85;try{voice0(e,k)}finally{AVOL=1}}
+function voice0(e,k){if(!ac||!ok())return;const x=e.x,z=e.z,v=e.voice;e.lb=clock+.4;
  if(e.kind&&e.kind!=='sheep'&&k!=='woo'){const key=e.kind+'_'+(k==='scared'||k==='angry'?'scared':k==='happy'?'happy':'eat'),b=pick(SB[key]||[]);if(b){clip(b,x,z,1,k==='angry'?1.1:.95,false,.7,k==='angry'?.85:R(.95,1.05));e.lb=clock+Math.min(1.2,b.duration);return}}
  if(e.kind==='pig'){if(k==='scared'||k==='angry')squeal(x,z,k==='angry'?.7:.55);else if(k==='happy')oink(x,z,{n:5,f0:v*.8,len:.2,vol:.6});else oink(x,z,{n:k==='woo'?1:2,f0:v});return}
  if(e.kind==='cow'){if(k==='scared')moo(x,z,{f0:v*1.5,dur:.6,up:1.3,vol:.7});else if(k==='happy')moo(x,z,{f0:v*.95,dur:2,vol:.65});else if(k==='angry')moo(x,z,{f0:v*.8,dur:1,vol:.85,up:.9});else moo(x,z,{f0:v,dur:k==='woo'?.5:R(1,1.5),vol:k==='woo'?.4:.55});return}
