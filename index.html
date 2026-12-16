@@ -457,6 +457,7 @@ function willowModel(){const g=new THREE.Group(),lf=M(0x9cbf4a,{roughness:1,flat
 for(let x=-34;x<FW+34;x+=R(9,14)){const w=willowModel();w.position.set(x,0,RIV+15.6+R(0,1.5));w.rotation.y=R(0,6);w.scale.setScalar(R(.9,1.2));villageGrp.add(w)}
 // ===== HALA POD GIEWONTEM (co drugi etap) =====
 const ZC=17,CROSS=[FW*.28,FW*.72],DOOR={x:(HX0+HX1)/2+1.6,z:HZ1+.6};let SMOKE_H;
+function nearCross(x,z,m){return HALA&&Math.abs(z-ZC)<4+m&&CROSS.some(c=>Math.abs(x-c)<2.2+m)}
 function inStream(x,z,r){return HALA&&Math.abs(z-ZC)<.95+r*.4&&!CROSS.some(c=>Math.abs(x-c)<1.25)}
 {const H=halaGrp,rock=M(0x8d8f8c,{roughness:1,flatShading:true}),rock2=M(0x7a7d7b,{roughness:1,flatShading:true}),snow=M(0xf4f6fa,{roughness:.9,flatShading:true}),log=M(0x80573a,{roughness:.95}),logD=M(0x5e3e24,{roughness:.95}),shingle=M(0x55473e,{roughness:1,flatShading:true}),koso=M(0x2f5a2a,{roughness:1,flatShading:true});
  const w=HX1-HX0,d=HZ1-HZ0,cx=(HX0+HX1)/2,cz=(HZ0+HZ1)/2;
@@ -701,7 +702,7 @@ function startLevel(){const L=G.level;clearLvl();G.D=diff(L);if(L===7&&!G.l7){G.
  if(!HALA)for(let i=0;i<2;i++){const x=R(4,FW-4),z=RIV-1.7;if(!G.obs.some(o=>Math.hypot(o.x-x,o.z-z)<6)){G.obs.push({k:'willow',x,z,r:.5});const m=willowModel();m.position.set(x,0,z);m.rotation.y=R(0,6);lvl.add(m)}}
  const n=8+(Math.random()*4|0);
  for(let i=0;i<n+3;i++){const k=i>=n?'rock':(HALA?['pine','pine','koso','koso','granite']:['pine','pine','birch','bush','hay','hay'])[Math.random()*(HALA?5:6)|0],r=k==='bush'?.85:k==='rock'?.65:k==='hay'?1:k==='koso'?.95:k==='granite'?.85:.55;
-  for(let t=0;t<200;t++){const x=R(2,FW-2),z=R(2,RIV-2);if(inStream(x,z,3)||inHouse(x,z,2.5)||G.ponds.some(p=>inPond(p,x,z,2.2))||G.obs.some(o=>Math.hypot(o.x-x,o.z-z)<4)||Math.hypot(x-FW/2,z-RIV/2)<4)continue;const o={k,x,z,r};G.obs.push(o);const m=treeModel(k);m.position.set(x,0,z);lvl.add(m);break}}
+  for(let t=0;t<200;t++){const x=R(2,FW-2),z=R(2,RIV-2);if(inStream(x,z,3)||nearCross(x,z,r)||inHouse(x,z,2.5)||G.ponds.some(p=>inPond(p,x,z,2.2))||G.obs.some(o=>Math.hypot(o.x-x,o.z-z)<4)||Math.hypot(x-FW/2,z-RIV/2)<4)continue;const o={k,x,z,r};G.obs.push(o);const m=treeModel(k);m.position.set(x,0,z);lvl.add(m);break}}
  // trawa i kwiaty
  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3(),c=new THREE.Color();let gi=0;
  while(gi<GRASS){const x=R(-14,FW+14),z=R(-10,RIV-.5);if(G.ponds.some(p=>inPond(p,x,z,.3))||inHouse(x,z,0))continue;e.set(R(-.25,.25),R(0,6.28),R(-.25,.25));q.setFromEuler(e);const h=R(.6,1.4);s.set(1,h,1);v.set(x,0,z);m4.compose(v,q,s);grass.setMatrixAt(gi,m4);c.copy(col([0x4f8a2e,0x5f9c38,0x6fae46,0x7fbd52,0x8ec95e][Math.random()*5|0]));grass.setColorAt(gi,c);gi++}
