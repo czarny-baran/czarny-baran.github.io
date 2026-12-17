@@ -827,14 +827,17 @@ const RK_TABS='<div class="rkt"><button type="button">Wszech czasów</button><bu
 function rankScreen(){show(`<h2>Ranking</h2><div class="rk" id="rk">${RK_TABS}</div><button class="btn" id="go">Wróć</button>`,()=>{});const b=card.querySelector('#go');b.onclick=()=>{ov.hidden=true;menu()};rkTabs($('#rk'))}
 function rkGameOver(){const box=$('#rk');if(!box)return;const nk=box.querySelector('#nick'),bt=box.querySelector('#rkS'),msg=box.querySelector('.rkm');
  ['keydown','keyup'].forEach(ev=>nk.addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Enter'){e.preventDefault();bt.click()}}));
- bt.onclick=async()=>{const nick=nk.value.trim().replace(/\s+/g,' ');if(nick.length<2){msg.textContent='Pseudonim musi mieć co najmniej 2 znaki.';nk.focus();return}
-  try{localStorage.setItem('baran-nick',nick)}catch(e){}bt.disabled=true;nk.disabled=true;msg.textContent='Wysyłam…';const me={nick,score:G.score,level:G.level};
+ const send=async nick=>{bt.disabled=true;nk.disabled=true;box.querySelector('.rkf').style.display='none';msg.textContent='Wysyłam wynik do rankingu…';const me={nick,score:G.score,level:G.level};
   const q=rkQ();q.push(me);rkSetQ(q);const ok=await rkFlush();
   if(!ok){msg.textContent='Brak internetu – wynik zapisany w telefonie i wyśle się sam, gdy wrócisz online.';return}
-  msg.textContent='Wysłano!';box.querySelector('.rkf').style.display='none';box.insertAdjacentHTML('beforeend',RK_TABS);rkTabs(box,me)}}
+  msg.textContent='Wynik w rankingu jako '+nick+' ✓';box.insertAdjacentHTML('beforeend',RK_TABS);rkTabs(box,me)};
+ bt.onclick=()=>{const nick=rkNick(nk.value);if(nick.length<2){msg.textContent='Pseudonim musi mieć co najmniej 2 znaki.';nk.focus();return}try{localStorage.setItem('baran-nick',nick)}catch(e){}send(nick)};
+ const saved=rkNick(nk.value);if(saved.length>=2)send(saved);else msg.textContent='Podaj pseudonim – zapamiętam go i kolejne wyniki wyślą się same.'}
+const rkNick=v=>String(v||'').trim().replace(/\s+/g,' ').slice(0,16);
+function rkSavedNick(){try{return rkNick(localStorage.getItem('baran-nick'))}catch(e){return''}}
 
 let rkPl=0;const GAME_URL='https://czarny-baran.github.io';
-async function shareShot(btn){const old=btn.textContent;btn.disabled=true;btn.textContent='Przygotowuję…';
+async function shareShot(btn){let nick=rkSavedNick();if(nick.length<2){const nk=$('#nick'),m=$('#rk .rkm');if(m)m.textContent='Najpierw podaj pseudonim – będzie na obrazku.';if(nk)nk.focus();return}const old=btn.textContent;btn.disabled=true;btn.textContent='Przygotowuję…';
  try{let shot=null;try{renderer.render(scene,camera);const sc=renderer.domElement,t=document.createElement('canvas');t.width=sc.width;t.height=sc.height;t.getContext('2d').drawImage(sc,0,0);shot=t}catch(e){}
   try{await document.fonts.ready}catch(e){}
   const W=1080,SH=810,H=SH+430,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -844,19 +847,20 @@ async function shareShot(btn){const old=btn.textContent;btn.disabled=true;btn.te
   x.fillStyle='#fffdf6';x.fillRect(0,SH,W,H-SH);x.fillStyle='#1d1a17';x.fillRect(0,SH,W,8);x.fillStyle='#9b2b1f';x.fillRect(0,H-70,W,70);
   x.textAlign='center';x.textBaseline='alphabetic';
   x.font='72px "Luckiest Guy","Baloo 2",sans-serif';x.lineWidth=12;x.strokeStyle='#1d1a17';x.lineJoin='round';x.strokeText('CZARNY BARAN',W/2,SH-40);x.fillStyle='#ffd23f';x.fillText('CZARNY BARAN',W/2,SH-40);
-  x.fillStyle='#9b2b1f';x.font='800 120px "Baloo 2",sans-serif';x.fillText(G.score+' pkt',W/2,SH+150);
-  x.fillStyle='#1d1a17';x.font='700 46px "Baloo 2",sans-serif';x.fillText('Łąka '+G.level+(rkPl?'  ·  '+rkPl+'. miejsce w rankingu':''),W/2,SH+225);
-  x.font='600 38px "Baloo 2",sans-serif';x.fillStyle='#5b5246';x.fillText('Pobijesz mój wynik? 🐏',W/2,SH+300);
+  x.fillStyle='#1d1a17';x.font='800 58px "Baloo 2",sans-serif';x.fillText(nick,W/2,SH+82,W-80);
+  x.fillStyle='#9b2b1f';x.font='800 112px "Baloo 2",sans-serif';x.fillText(G.score+' pkt',W/2,SH+190);
+  x.fillStyle='#1d1a17';x.font='700 44px "Baloo 2",sans-serif';x.fillText('Łąka '+G.level+(rkPl?'  ·  '+rkPl+'. miejsce w rankingu':''),W/2,SH+258);
+  x.font='600 38px "Baloo 2",sans-serif';x.fillStyle='#5b5246';x.fillText('Pobijesz mój wynik? 🐏',W/2,SH+322);
   x.fillStyle='#fffdf6';x.font='700 38px "Baloo 2",sans-serif';x.fillText('Zagraj: czarny-baran.github.io',W/2,H-22);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));const file=new File([blob],'czarny-baran-wynik.jpg',{type:'image/jpeg'});
-  const text=`Zdobyłem ${G.score} pkt w Czarnym baranie (łąka ${G.level})! Pobijesz mój wynik? 🐏`;
+  const text=`${nick}: zdobyłem ${G.score} pkt w Czarnym baranie (łąka ${G.level})! Pobijesz mój wynik? 🐏`;
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+GAME_URL})}catch(e){if(e&&e.name!=='AbortError')throw e}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
    try{await navigator.clipboard.writeText(text+' '+GAME_URL)}catch(e){}btn.textContent='Zapisano obrazek ✓';setTimeout(()=>{btn.textContent=old},2500);return}
  }catch(e){btn.textContent='Nie udało się';setTimeout(()=>{btn.textContent=old},2500);return}finally{btn.disabled=false}
  btn.textContent=old}
 function gameOver(){rkPl=0;st='over';hush();for(const l of[...loops])l.stop();const nb=G.score>best;if(nb){best=G.score;try{localStorage.setItem('baran3d-best',best)}catch(e){}}
- show(`<h2>Koniec gry</h2><p class="big">${G.score} pkt</p><p>Łąka ${G.level} · ${nb?'nowy rekord!':'rekord: '+best}</p>${G.score>0?`<div class="rk" id="rk"><div class="rkf"><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Twój pseudonim" value="${rkEsc((()=>{try{return localStorage.getItem('baran-nick')||''}catch(e){return''}})())}"><button class="btn sm" id="rkS" type="button">Wyślij do rankingu</button></div><p class="rkm"></p></div>`:''}<button class="btn" id="go">Jeszcze raz</button><br><button class="btn sm sh" id="bSh" type="button">📸 Pochwal się wynikiem</button> <button class="btn sm" id="toM" style="margin-top:12px">Menu główne</button><div class="kawa2"><img class="lg" src="${KAWA_LOGO}" alt="Menel Records"><p>Podoba Ci się gra? Wesprzyj autora – bez rejestracji.</p><a href="${KAWA_URL}" target="_blank" rel="noopener" aria-label="Postaw kawę menel-records na buycoffee.to (otwiera nową kartę)"><img src="${KAWA_MUG}" alt="">Postaw kawę</a></div>`,()=>{fsOn();newGame();beginPlay()});$('#toM').onclick=()=>{ov.hidden=true;menu()};{const b=$('#bSh');b.onclick=()=>shareShot(b)}rkGameOver()}
+ show(`<h2>Koniec gry</h2><p class="big">${G.score} pkt</p><p>Łąka ${G.level} · ${nb?'nowy rekord!':'rekord: '+best}</p>${G.score>0?`<div class="rk" id="rk"><div class="rkf"><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Twój pseudonim" value="${rkEsc((()=>{try{return localStorage.getItem('baran-nick')||''}catch(e){return''}})())}"><button class="btn sm" id="rkS" type="button">Zapisz i wyślij</button></div><p class="rkm"></p></div>`:''}<button class="btn" id="go">Jeszcze raz</button><br><button class="btn sm sh" id="bSh" type="button">📸 Pochwal się wynikiem</button> <button class="btn sm" id="toM" style="margin-top:12px">Menu główne</button><div class="kawa2"><img class="lg" src="${KAWA_LOGO}" alt="Menel Records"><p>Podoba Ci się gra? Wesprzyj autora – bez rejestracji.</p><a href="${KAWA_URL}" target="_blank" rel="noopener" aria-label="Postaw kawę menel-records na buycoffee.to (otwiera nową kartę)"><img src="${KAWA_MUG}" alt="">Postaw kawę</a></div>`,()=>{fsOn();newGame();beginPlay()});$('#toM').onclick=()=>{ov.hidden=true;menu()};{const b=$('#bSh');b.onclick=()=>shareShot(b)}rkGameOver()}
 
 /* =================== LOGIKA =================== */
 function steer(en,tx,tz,s,dt){if(HALA){const side=Math.sign(tz-ZC)||1,own=Math.sign(en.z-ZC)||1,bz=Math.abs(en.z-ZC),c=CROSS.reduce((a,b)=>Math.abs(b-en.x)<Math.abs(a-en.x)?b:a),ax=Math.abs(en.x-c);if(own!==side){if(ax>.45&&bz>=1.2){tx=c;tz=ZC+own*1.8}else{tx=c;tz=ZC+side*2.4;en.det=0}}else if(bz<1.25&&ax<1.3){tx=c;tz=ZC+side*2.4;en.det=0}}if(HALA)s*=1+.15*Math.sin(en.a);if(en.det>0)en.det-=dt;else en.a=Math.atan2(tz-en.z,tx-en.x);const dx=Math.cos(en.a)*s*dt,dz=Math.sin(en.a)*s*dt;if(!move(en,dx,dz,.6,true)&&en.det<=0){en.a+=Math.random()<.5?1.3:-1.3;en.det=.45}en.face=en.a;en.walk+=dt*s*2.2}
@@ -1006,11 +1010,12 @@ let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();i
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 function menu(){st='menu';hush();for(const l of[...loops])l.stop();lb.innerHTML='';if(G)G.bubs=[];stage.classList.add('fs');setTimeout(resize,30);ov.hidden=false;ov.classList.add('menu');card.hidden=true;const mn=$('#mn');mn.hidden=false;
  card.innerHTML='';mn.innerHTML=`<div class="tbg"></div><img class="timg" id="timg" src="${TITLE_IMG}" alt="Czarny baran – czarny baran ucieka z owcą przed psem i pastuchem">
- <button class="gear" id="bSet" aria-label="Ustawienia">⚙</button><div class="chips" id="chips"><button class="btn sm" id="bSw">Przekleństwa: ${swear?'tak':'nie'}</button><button class="btn sm" id="bTu">Samouczek: ${tutOn?'tak':'nie'}</button><button class="btn sm" id="bMu">Muzyka: ${musOn?'tak':'nie'}</button><button class="btn sm" id="bVb">Wibracje: ${vibOn?'tak':'nie'}</button><button class="btn sm" id="bRk">Ranking 🏆</button><button class="btn sm" id="bIn" ${instEvt?'':'hidden'}>Zainstaluj na telefonie</button><span class="rec">Rekord: ${best}</span></div>
+ <button class="gear" id="bSet" aria-label="Ustawienia">⚙</button><div class="chips" id="chips"><button class="btn sm" id="bSw">Przekleństwa: ${swear?'tak':'nie'}</button><button class="btn sm" id="bTu">Samouczek: ${tutOn?'tak':'nie'}</button><button class="btn sm" id="bMu">Muzyka: ${musOn?'tak':'nie'}</button><button class="btn sm" id="bVb">Wibracje: ${vibOn?'tak':'nie'}</button><button class="btn sm" id="bRk">Ranking 🏆</button><button class="btn sm" id="bNk">Pseudonim: ${rkEsc(rkSavedNick()||'brak')}</button><button class="btn sm" id="bIn" ${instEvt?'':'hidden'}>Zainstaluj na telefonie</button><span class="rec">Rekord: ${best}</span></div>
  <button class="play" id="go"><span>GRAJ</span></button>
  <a class="kawa" id="kawa" href="${KAWA_URL}" target="_blank" rel="noopener" aria-label="Postaw kawę menel-records na buycoffee.to (otwiera nową kartę)"><img class="lg" src="${KAWA_LOGO}" alt=""><img class="mg" src="${KAWA_MUG}" alt="">Postaw kawę</a>`;
  {const bi=mn.querySelector('#bIn');bi.onclick=async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(_){}instEvt=null;bi.hidden=true}}
  mn.querySelector('#bRk').onclick=()=>rankScreen();
+ mn.querySelector('#bNk').onclick=e=>{const v=rkNick(prompt('Twój pseudonim w rankingu (2–16 znaków):',rkSavedNick())||'');if(v.length>=2){try{localStorage.setItem('baran-nick',v)}catch(_){}e.target.textContent='Pseudonim: '+v}};
  mn.querySelector('#bSet').onclick=()=>mn.querySelector('#chips').classList.toggle('on');
  const go=mn.querySelector('#go');let done=0;go.onclick=()=>{if(done)return;done=1;fsOn();auInit();ov.classList.remove('menu');mn.hidden=true;card.hidden=false;ov.hidden=true;newGame();beginPlay()};
  mn.querySelector('#bSw').onclick=e=>{auInit();swear=!swear;try{localStorage.setItem('owca-swear',swear?'1':'0')}catch(_){}e.currentTarget.textContent='Przekleństwa: '+(swear?'tak':'nie')};
