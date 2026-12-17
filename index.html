@@ -71,6 +71,7 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif}
 @keyframes ban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,30,15,.5);z-index:5}
 #ov[hidden]{display:none}
+.card .btn.sm.sh{background:#4aa3df;color:#fff;text-shadow:0 1px 0 #1d1a17;margin-top:12px}
 .rk{margin:12px 0 4px}.rkf{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.rkf .btn{margin-top:0}
 .rk input{font:600 17px "Baloo 2",sans-serif;padding:6px 12px;border:3px solid #1d1a17;border-radius:12px;width:12em;max-width:100%;background:#fff;color:#1d1a17}
 .rkm{min-height:1.2em;margin:6px 0 0!important;font-size:14px!important}
@@ -820,7 +821,7 @@ function rkSetQ(q){try{localStorage.setItem('baran-q',JSON.stringify(q))}catch(e
 let rkBusy=0;async function rkFlush(){if(rkBusy)return rkQ().length===0;rkBusy=1;const rest=[];try{for(const w of rkQ()){try{const r=await sbf('',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(w)});if(!r.ok&&(r.status>=500||r.status===429))rest.push(w)}catch(e){rest.push(w)}}rkSetQ(rest)}finally{rkBusy=0}return rest.length===0}
 addEventListener('online',()=>rkFlush());setTimeout(()=>{if(rkQ().length)rkFlush()},3000);
 function rkList(rows,me){if(!rows.length)return'<p class="rkx">Jeszcze nikt nie wpisał się do rankingu. Bądź pierwszy!</p>';let hit=0;return'<ol class="rkl">'+rows.map((r,i)=>{const m=me&&!hit&&r.nick===me.nick&&r.score===me.score;if(m)hit=1;return`<li class="${m?'me':''}"><b>${i+1}.</b><span>${rkEsc(r.nick)}</span><em>${r.score}</em><small>Ł${r.level}</small></li>`}).join('')+'</ol>'}
-async function rkFill(el,week,me){el.innerHTML='<p class="rkx">Wczytuję ranking…</p>';try{const rows=await rkTop(week);let h=rkList(rows,me);if(me){const pl=await rkPlace(me.score);if(pl)h+=`<p class="rkp">Twoje miejsce: <b>${pl}</b></p>`}el.innerHTML=h}catch(e){el.innerHTML='<p class="rkx">Nie udało się wczytać rankingu – sprawdź internet.</p>'}}
+async function rkFill(el,week,me){el.innerHTML='<p class="rkx">Wczytuję ranking…</p>';try{const rows=await rkTop(week);let h=rkList(rows,me);if(me){const pl=await rkPlace(me.score);if(pl){h+=`<p class="rkp">Twoje miejsce: <b>${pl}</b></p>`;if(!week)rkPl=pl}}el.innerHTML=h}catch(e){el.innerHTML='<p class="rkx">Nie udało się wczytać rankingu – sprawdź internet.</p>'}}
 function rkTabs(box,me){const t=box.querySelector('.rkt'),L=box.querySelector('.rkL');let week=0;const draw=()=>{t.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===week));rkFill(L,week,me)};t.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{week=i;draw()});draw()}
 const RK_TABS='<div class="rkt"><button type="button">Wszech czasów</button><button type="button">Ten tydzień</button></div><div class="rkL"></div>';
 function rankScreen(){show(`<h2>Ranking</h2><div class="rk" id="rk">${RK_TABS}</div><button class="btn" id="go">Wróć</button>`,()=>{});const b=card.querySelector('#go');b.onclick=()=>{ov.hidden=true;menu()};rkTabs($('#rk'))}
@@ -831,8 +832,31 @@ function rkGameOver(){const box=$('#rk');if(!box)return;const nk=box.querySelect
   const q=rkQ();q.push(me);rkSetQ(q);const ok=await rkFlush();
   if(!ok){msg.textContent='Brak internetu – wynik zapisany w telefonie i wyśle się sam, gdy wrócisz online.';return}
   msg.textContent='Wysłano!';box.querySelector('.rkf').style.display='none';box.insertAdjacentHTML('beforeend',RK_TABS);rkTabs(box,me)}}
-function gameOver(){st='over';hush();for(const l of[...loops])l.stop();const nb=G.score>best;if(nb){best=G.score;try{localStorage.setItem('baran3d-best',best)}catch(e){}}
- show(`<h2>Koniec gry</h2><p class="big">${G.score} pkt</p><p>Łąka ${G.level} · ${nb?'nowy rekord!':'rekord: '+best}</p>${G.score>0?`<div class="rk" id="rk"><div class="rkf"><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Twój pseudonim" value="${rkEsc((()=>{try{return localStorage.getItem('baran-nick')||''}catch(e){return''}})())}"><button class="btn sm" id="rkS" type="button">Wyślij do rankingu</button></div><p class="rkm"></p></div>`:''}<button class="btn" id="go">Jeszcze raz</button><br><button class="btn sm" id="toM" style="margin-top:12px">Menu główne</button><div class="kawa2"><img class="lg" src="${KAWA_LOGO}" alt="Menel Records"><p>Podoba Ci się gra? Wesprzyj autora – bez rejestracji.</p><a href="${KAWA_URL}" target="_blank" rel="noopener" aria-label="Postaw kawę menel-records na buycoffee.to (otwiera nową kartę)"><img src="${KAWA_MUG}" alt="">Postaw kawę</a></div>`,()=>{fsOn();newGame();beginPlay()});$('#toM').onclick=()=>{ov.hidden=true;menu()};rkGameOver()}
+
+let rkPl=0;const GAME_URL='https://czarny-baran.github.io';
+async function shareShot(btn){const old=btn.textContent;btn.disabled=true;btn.textContent='Przygotowuję…';
+ try{let shot=null;try{renderer.render(scene,camera);const sc=renderer.domElement,t=document.createElement('canvas');t.width=sc.width;t.height=sc.height;t.getContext('2d').drawImage(sc,0,0);shot=t}catch(e){}
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,SH=810,H=SH+430,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#4f8a3a';x.fillRect(0,0,W,SH);
+  if(shot&&shot.width){const k=Math.max(W/shot.width,SH/shot.height),w=shot.width*k,h=shot.height*k;x.drawImage(shot,(W-w)/2,(SH-h)/2,w,h)}
+  const g=x.createLinearGradient(0,SH-160,0,SH);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=g;x.fillRect(0,SH-160,W,160);
+  x.fillStyle='#fffdf6';x.fillRect(0,SH,W,H-SH);x.fillStyle='#1d1a17';x.fillRect(0,SH,W,8);x.fillStyle='#9b2b1f';x.fillRect(0,H-70,W,70);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.font='72px "Luckiest Guy","Baloo 2",sans-serif';x.lineWidth=12;x.strokeStyle='#1d1a17';x.lineJoin='round';x.strokeText('CZARNY BARAN',W/2,SH-40);x.fillStyle='#ffd23f';x.fillText('CZARNY BARAN',W/2,SH-40);
+  x.fillStyle='#9b2b1f';x.font='800 120px "Baloo 2",sans-serif';x.fillText(G.score+' pkt',W/2,SH+150);
+  x.fillStyle='#1d1a17';x.font='700 46px "Baloo 2",sans-serif';x.fillText('Łąka '+G.level+(rkPl?'  ·  '+rkPl+'. miejsce w rankingu':''),W/2,SH+225);
+  x.font='600 38px "Baloo 2",sans-serif';x.fillStyle='#5b5246';x.fillText('Pobijesz mój wynik? 🐏',W/2,SH+300);
+  x.fillStyle='#fffdf6';x.font='700 38px "Baloo 2",sans-serif';x.fillText('Zagraj: czarny-baran.github.io',W/2,H-22);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));const file=new File([blob],'czarny-baran-wynik.jpg',{type:'image/jpeg'});
+  const text=`Zdobyłem ${G.score} pkt w Czarnym baranie (łąka ${G.level})! Pobijesz mój wynik? 🐏`;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+GAME_URL})}catch(e){if(e&&e.name!=='AbortError')throw e}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   try{await navigator.clipboard.writeText(text+' '+GAME_URL)}catch(e){}btn.textContent='Zapisano obrazek ✓';setTimeout(()=>{btn.textContent=old},2500);return}
+ }catch(e){btn.textContent='Nie udało się';setTimeout(()=>{btn.textContent=old},2500);return}finally{btn.disabled=false}
+ btn.textContent=old}
+function gameOver(){rkPl=0;st='over';hush();for(const l of[...loops])l.stop();const nb=G.score>best;if(nb){best=G.score;try{localStorage.setItem('baran3d-best',best)}catch(e){}}
+ show(`<h2>Koniec gry</h2><p class="big">${G.score} pkt</p><p>Łąka ${G.level} · ${nb?'nowy rekord!':'rekord: '+best}</p>${G.score>0?`<div class="rk" id="rk"><div class="rkf"><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Twój pseudonim" value="${rkEsc((()=>{try{return localStorage.getItem('baran-nick')||''}catch(e){return''}})())}"><button class="btn sm" id="rkS" type="button">Wyślij do rankingu</button></div><p class="rkm"></p></div>`:''}<button class="btn" id="go">Jeszcze raz</button><br><button class="btn sm sh" id="bSh" type="button">📸 Pochwal się wynikiem</button> <button class="btn sm" id="toM" style="margin-top:12px">Menu główne</button><div class="kawa2"><img class="lg" src="${KAWA_LOGO}" alt="Menel Records"><p>Podoba Ci się gra? Wesprzyj autora – bez rejestracji.</p><a href="${KAWA_URL}" target="_blank" rel="noopener" aria-label="Postaw kawę menel-records na buycoffee.to (otwiera nową kartę)"><img src="${KAWA_MUG}" alt="">Postaw kawę</a></div>`,()=>{fsOn();newGame();beginPlay()});$('#toM').onclick=()=>{ov.hidden=true;menu()};{const b=$('#bSh');b.onclick=()=>shareShot(b)}rkGameOver()}
 
 /* =================== LOGIKA =================== */
 function steer(en,tx,tz,s,dt){if(HALA){const side=Math.sign(tz-ZC)||1,own=Math.sign(en.z-ZC)||1,bz=Math.abs(en.z-ZC),c=CROSS.reduce((a,b)=>Math.abs(b-en.x)<Math.abs(a-en.x)?b:a),ax=Math.abs(en.x-c);if(own!==side){if(ax>.45&&bz>=1.2){tx=c;tz=ZC+own*1.8}else{tx=c;tz=ZC+side*2.4;en.det=0}}else if(bz<1.25&&ax<1.3){tx=c;tz=ZC+side*2.4;en.det=0}}if(HALA)s*=1+.15*Math.sin(en.a);if(en.det>0)en.det-=dt;else en.a=Math.atan2(tz-en.z,tx-en.x);const dx=Math.cos(en.a)*s*dt,dz=Math.sin(en.a)*s*dt;if(!move(en,dx,dz,.6,true)&&en.det<=0){en.a+=Math.random()<.5?1.3:-1.3;en.det=.45}en.face=en.a;en.walk+=dt*s*2.2}
