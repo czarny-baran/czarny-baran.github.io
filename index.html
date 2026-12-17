@@ -175,7 +175,7 @@ for(let i=M.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[M[i],M[j]]=[M[j],M[
 </style>
 <section class="help">
   <div><h2>Zaloty od tyłu</h2><p>Podejdź do owcy od strony ogona – na trawie pojawi się różowe serce. Szybko klikaj Spację albo „Zaloty”. Pełny pasek miłości i owca znika w chmurze serc. Kilka pod rząd to combo.</p></div>
-  <div><h2>Humor owiec</h2><p>Nad owcą wisi pogoda: słońce, chmurka, deszcz, burza. Zaniedbana owca wpada w szał, czerwienieje i razi prądem. Gwizd (E) poprawia humor w pobliżu, ale budzi pastuszka.</p></div>
+  <div><h2>Humor owiec</h2><p>Nad owcą wisi pogoda: słońce, chmurka, deszcz, burza. Zaniedbana owca wpada w szał, czerwienieje i razi prądem. Gwizd (E) poprawia humor i przywołuje zwierzęta w pobliżu – część przyjdzie do ciebie, reszta tylko nastawi uszu. Pastuszek się podrapie i rozejrzy, a śpiącego gwizd obudzi.</p></div>
   <div><h2>Pastuszek, pies, stawy, UFO</h2><p>Zdzisiek przysypia i chrapie – słychać, gdzie jest. Burek szczeka i goni, aż się zmęczy. Złapią cię – tracisz życie. Skok do stawu przenosi do innego. Kwiatek przyspiesza, grzybek podwaja zaloty, koniczyna daje życie. Od 3. łąki przylatuje UFO, od 3. pojawiają się kolejno świnie, kozy i krowy, a od 10. łąki co 5. łąkę pilnuje Wielki Tryk. Gdy ktoś cię goni, użyj zrywu (Q / Zryw) – szarżuje, ale jak walnie w drzewo, ogłupieje. Czapka niewidka ukrywa cię na 6 s, bimber usypia Zdziśka.</p></div>
   <div><h2>Hala pod Giewontem</h2><p>Co drugą łąkę grasz na góralskiej hali. Pilnuje jej baca z ciupagą i biały owczarek podhalański. Potok przejdziesz tylko po kładce albo kamieniach, w bacówce można się schować, a oscypek odciąga bacę. Pod górę biegnie się wolniej, w dół szybciej, a czasem schodzi mgła.</p></div>
 </section>
@@ -535,7 +535,7 @@ function sheepModel(kind){ // ewe | ram | fish
  const legs=[];if(!fish)for(const[lx,lz]of[[.3,.19],[.3,-.19],[-.3,.19],[-.3,-.19]]){const p=new THREE.Group();p.position.set(lx,.6,lz);p.add(mesh(GEO.cyl,face,.07,.58,.07,0,-.29,0));p.add(mesh(GEO.cyl,M(0x1a1715),.08,.08,.08,0,-.58,0));g.add(p);legs.push(p)}
  const head=new THREE.Group();head.position.set(.6,1.0,0);g.add(head);
  head.add(mesh(GEO.sph,face,.3,.26,.24,.14,0,0));head.add(mesh(GEO.sph,face,.18,.15,.17,.36,-.08,0));
- for(const s of[-1,1]){const ear=mesh(GEO.sph,face,.18,.06,.09,.05,.05,s*.24);ear.rotation.x=s*.5;head.add(ear);
+ for(const s of[-1,1]){const ear=mesh(GEO.sph,face,.18,.06,.09,.05,.05,s*.24);ear.rotation.x=s*.5;ear.userData.ear=s;head.add(ear);
   head.add(mesh(GEO.sph,M(0xffffff,{roughness:.3}),.07,.07,.07,.27,.08,s*.13,false));head.add(mesh(GEO.sph,M(0x111111,{roughness:.2}),.038,.038,.038,.32,.085,s*.15,false))}
  head.add(mesh(GEO.ico,wool,.17,.15,.17,.02,.2,0));
  let horns=null;
@@ -802,8 +802,10 @@ function dash(){auInit();if(st!=='play')return;const p=G.p;if((p.dashCd||0)>0||p
  if(ok()){const t=ac.currentTime,d2=out(p.x,p.z,.5,.5,.3),n=nsrc(WN),f=filt('bandpass',600,1.5),g=ac.createGain();f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2200,t+.3);n.connect(f);f.connect(g);g.connect(d2);env(g,t,.02,1,.35);n.start(t,Math.random());n.stop(t+.4)}
  part('poof',p.x,.2,p.z,5);tipMsg('dash','Zryw! Na chwilę biegniesz 2 razy szybciej i nikt cię nie złapie. Odnawia się po 4 s.')}
 function whistle(){auInit();if(st!=='play')return;const p=G.p;if(p.whCd>0||p.dive>0||p.stun>0)return;p.whCd=4;whistleSnd(p.x,p.z);part('ring',p.x,.08,p.z);text('♪',p.x+.4,p.z,2.6);
- for(const e of G.ewes){if(e.fish||e.gone||e.st==='happy')continue;if(dd(e,p)<9.5){if(e.st==='angry'){e.st='graze';e.ang=0;e.mood=2;e.t=1;text('uff…',e.x,e.z)}else e.mood=Math.max(0,e.mood-1.3)}}
- for(const en of G.enemies)if(en.k==='shep'&&en.st==='sleep'&&dd(en,p)<13)wake(en,'Hę?!')}
+ let come=0;for(const e of G.ewes){if(e.fish||e.gone||e.st==='happy')continue;if(dd(e,p)<9.5){if(e.st==='angry'){e.st='graze';e.ang=0;e.mood=2;e.t=1;text('uff…',e.x,e.z);continue}e.mood=Math.max(0,e.mood-1.3);if(p.woo===e)continue;
+  if(Math.random()<.65){come++;e.st='walk';e.come=R(4.5,6);e.t=e.come;e.alert=.5;e.det=0;text('!',e.x,e.z,2.6,'#ffe14d')}else{e.st='graze';e.come=0;e.t=R(1.6,2.4);e.alert=e.t;e.a=Math.atan2(p.z-e.z,p.x-e.x);text('?',e.x,e.z,2.6)}}}
+ if(come)tipMsg('lure','Gwizd przywołuje zwierzęta – część przyjdzie do ciebie. Tak wyciągniesz je spod nosa pastucha i psa.');
+ for(const en of G.enemies)if(en.k==='shep'&&dd(en,p)<14){if(en.st==='sleep')wake(en,'Hę?!');if(en.st==='walk'){en.act='scratch';en.at=R(2,2.8);en.lk=en.at;en.pz=null;text('?',en.x,en.z,3)}}}
 function wake(en,s){en.st='walk';en.t=R(5,8);if(en.snd){en.snd.stop();en.snd=null}curse(en,'wake')}
 function caught(){const p=G.p;vib([300,120,300]);{const sh=G.enemies.find(e=>e.k==='shep');if(sh&&sh.st!=='sleep')curse(sh,'catch')}G.lives--;shake=.5;showBan('Złapany!');p.woo=null;p.wooT=0;p.stun=0;ramVoice(p.x,p.z,{dur:.9,fall:.65,vol:.55});
  jingle('lose');if(G.lives<=0){gameOver();return}
@@ -887,8 +889,9 @@ function update(dt){const p=G.p,D=G.D,L=D.eff;
   if(e.st==='angry'){e.ang-=dt;e.t-=dt;if(e.t<=0){e.a=R(0,6.28);e.t=R(.5,1)}if(!move(e,Math.cos(e.a)*6.2*dt,Math.sin(e.a)*6.2*dt,.7,true))e.t=0;e.walk+=dt*14;
    if(dd(e,p)<1.8&&p.stun<=0&&p.inv<=0&&p.dive<=0)zap();if(e.ang<=0){e.st='graze';e.mood=2;e.t=1}continue}
   if(!D.anger&&e.mood>3.6)e.mood=3.6;if(e.mood>=4){tipMsg('angry','Zwierzę w szale razi prądem! Gwizdnij (E / przycisk Gwizd), żeby je uspokoić.');e.st='angry';e.ang=5;e.t=0;e.love=0;voice(e,'angry');text((KIND[e.kind]||KIND.sheep).ta,e.x,e.z,2.8,'#ff6b5b');if(p.woo===e){p.woo=null;p.wooT=0}continue}
-  if(wooed)continue;e.t-=dt;
-  if(e.st==='graze'){if(e.t<=0){e.st='walk';e.a=R(0,6.28);e.sp=R(1.1,2.1);e.t=R(1,2.5)}}
+  if(wooed){e.come=0;continue}e.t-=dt;if(e.alert>0)e.alert-=dt;
+  if(e.st==='graze'){if(e.t<=0){e.st='walk';e.come=0;e.a=R(0,6.28);e.sp=R(1.1,2.1);e.t=R(1,2.5)}}
+  else if(e.come>0){e.come-=dt;steer(e,p.x,p.z,2.5,dt);e.a=e.face;if(dd(e,p)<2.4||e.come<=0){e.come=0;e.st='graze';e.t=R(2,4)}}
   else{if(!move(e,Math.cos(e.a)*e.sp*dt,Math.sin(e.a)*e.sp*dt,.7,true)){e.a+=Math.PI}e.walk+=dt*e.sp*2.5;if(e.t<=0){e.st='graze';e.t=R(1.5,4)}}}
  for(let i=0;i<G.ewes.length;i++)for(let j=i+1;j<G.ewes.length;j++){const a=G.ewes[i],b=G.ewes[j];if(a.fish||b.fish)continue;const d=dd(a,b);if(d<1.85&&d>0){const k=(1.85-d)/2/d,dx=(a.x-b.x)*k,dz=(a.z-b.z)*k;if(!blocked(a.x+dx,a.z+dz,.7)){a.x+=dx;a.z+=dz}if(!blocked(b.x-dx,b.z-dz,.7)){b.x-=dx;b.z-=dz}}}
  for(const e of G.ewes)if(e.gone){lvl.remove(e.m.root);e.m.wool.dispose();e.m.bt.dispose()}
@@ -914,7 +917,7 @@ function update(dt){const p=G.p,D=G.D,L=D.eff;
    else{en.t-=dt;if(en.t<=0){en.st='sleep';en.t=Math.max(2.2,R(3.5,6)-Math.min(L,8)*.25)*D.sleep;text('Zzz',en.x,en.z,2,'#dfe8ff');en.snd=snore(en.x,en.z);continue}
     const sight=(en.act==='lie'?6:en.act==='look'?13:10)*(en.baca?1.3:1)*(1-.45*fogK)*D.sight;
     if(vis&&!(en.lost>0)&&d<sight){tipMsg('chase','Pastuch cię zobaczył! Uciekaj – do stawu'+(HALA?', do bacówki':'')+' albo za drzewa.');en.st='chase';en.act='walk';en.ct=R(3,4.5);en.pz='shout';en.pt=.6;hey(en.x,en.z);curse(en,'chase')}
-    else{en.at=(en.at??0)-dt;if(en.at<=0){if(!en.act||en.act!=='walk'||Math.random()<.45){en.act=Math.random()<.5?'walk':['stand','look','scratch','drink','eat','crouch','lie','look'][Math.random()*8|0]}else en.act='walk';en.at=en.act==='walk'?R(2.5,5):en.act==='lie'?R(4,6):R(2,3.5)}
+    else{if(en.lk>0){en.lk-=dt;en.face=(en.face||0)+Math.cos(clock*2.2)*dt*2.4}en.at=(en.at??0)-dt;if(en.at<=0){if(!en.act||en.act!=='walk'||Math.random()<.45){en.act=Math.random()<.5?'walk':['stand','look','scratch','drink','eat','crouch','lie','look'][Math.random()*8|0]}else en.act='walk';en.at=en.act==='walk'?R(2.5,5):en.act==='lie'?R(4,6):R(2,3.5)}
      if(en.act==='walk'){wander(en,(2.6+L*.15)*.9*(en.baca?.9:1)*D.spd,dt);en.mt=(en.mt??R(3,6))-dt;if(en.mt<=0){en.mt=R(7,13);mutter(en.x,en.z)}}}}
   }
   else{if(en.intro>0){en.intro-=dt;if(en.intro<=0){bark(en.x,en.z,3,.6);text('Hau! Hau!',en.x,en.z,2)}}if(en.st==='sleep'){en.t-=dt;if(en.t<=0||(vis&&d<3.2)){if(en.snd){en.snd.stop();en.snd=null}en.sl=R(10,18);if(vis&&d<3.2){en.st='chase';en.ch=0;en.bk=R(.7,1.2);bark(en.x,en.z,3,.7);text('Hau! Hau!',en.x,en.z,2)}else en.st='walk'}continue}
@@ -948,7 +951,8 @@ function syncSheep(e,dt){const m=e.m,ang=e.st==='angry';let y=e.lift||0;
  if(e.fish)y+=-.35+Math.sin(clock*4+e.x)*.08;
  m.root.position.set(e.x,y,e.z);m.ry=angLerp(m.ry,-e.a,Math.min(1,dt*8));m.body.rotation.y=m.ry;
  const mv=e.st==='walk'||ang;m.legs.forEach((l,i)=>l.rotation.z=mv?Math.sin(e.walk+(i%2?0:Math.PI)+(i>1?Math.PI:0))*.6:l.rotation.z*.8);
- m.body.position.y=mv?Math.abs(Math.sin(e.walk))*.06:0;m.head.rotation.z=e.st==='graze'&&!e.fish?-.5+Math.sin(clock*2+e.x)*.08:0;
+ m.body.position.y=mv?Math.abs(Math.sin(e.walk))*.06:0;if(!m.ears)m.ears=m.head?m.head.children.filter(c=>c.userData.ear):[];for(const ea of m.ears)ea.rotation.x=ea.userData.ear*(e.alert>0?-.45:.5);
+  m.head.rotation.z=e.alert>0?.3:e.st==='graze'&&!e.fish?-.5+Math.sin(clock*2+e.x)*.08:0;
  if(m.horns)m.horns.visible=ang;const want=ang?0xff5b4b:m.base;if(m.wc!==want){m.wool.color.copy(col(want));m.wc=want}
  if(e.st==='happy'){const k=e.happy/.9;m.root.scale.setScalar(SC*(1+Math.sin(k*Math.PI)*.25-k*.6));m.root.position.y=k*1.5}
  const mk=Math.min(3,Math.floor(e.mood));m.icon.visible=!e.fish&&!ang&&e.st!=='happy'&&e.st!=='beam';if(mk!==m.mood){m.icon.material.map=TX.mood[mk];m.mood=mk}
@@ -997,7 +1001,7 @@ function hud(){const p=G.p,tm=Math.max(0,Math.ceil(G.time)),ts=(tm/60|0)+':'+Str
 /* =================== EKRANY I PĘTLA =================== */
 const TCARD={
  1:['Nauka: zaloty',['Biegaj strzałkami / WASD (na telefonie przeciągnij palcem po ekranie).','Podejdź do owcy od strony ogona – na trawie pojawi się różowe serce.','Klikaj szybko Spację lub przycisk Zaloty, aż pasek miłości się zapełni.','Zdzisiek śpi – nie podchodź za blisko, bo się obudzi i będzie gonił.']],
- 2:['Nauka: humor i hala',['Nad zwierzęciem wisi pogoda: słońce, chmurka, deszcz, burza. Im gorsza, tym wolniej idą zaloty.','Burza = szał: zwierzę robi się czerwone i razi prądem.','Gwizd (E / przycisk Gwizd) poprawia humor w pobliżu, ale budzi bacę.','Potok przejdziesz tylko po kładce albo kamieniach. W bacówce możesz się schować.']],
+ 2:['Nauka: humor i hala',['Nad zwierzęciem wisi pogoda: słońce, chmurka, deszcz, burza. Im gorsza, tym wolniej idą zaloty.','Burza = szał: zwierzę robi się czerwone i razi prądem.','Gwizd (E / przycisk Gwizd) przywołuje zwierzęta w pobliżu – tak wyciągniesz je spod nosa bacy i psa. Śpiącego bacę obudzi.','Potok przejdziesz tylko po kładce albo kamieniach. W bacówce możesz się schować.']],
  3:['Nauka: pies i stawy',['Burek goni, ale po chwili się męczy i dyszy.','Zryw (Q / przycisk Zryw): krótki sprint – przez chwilę nikt cię nie złapie. Odnawia się po 4 s.','Wskocz do stawu – wynurzysz się w innym, a pościg zgubi trop.','Nowe zwierzę: świnia – leniwa, wolno się złości.']],
  4:['Nauka: bonusy i mgła',['Kwiatek – szybsze kopytka, grzybek – podwójne zaloty, koniczyna – życie.','Czapka niewidka – nikt cię nie widzi, bimber – pastuch zasypia, oscypek – przynęta na bacę.','Nowe zwierzę: koza – szybko wpada w szał.','Na hali czasem schodzi mgła – wszyscy widzą gorzej.']],
  5:['Nauka: UFO i krowy',['UFO porywa zwierzęta – stań przy nim w promieniu, żeby je przegonić (+50).','Owca z rzeki wyskakuje na chwilę – 300 punktów.','Krowa: trzeba dłużej klikać, ale daje 200 punktów.','Kilka zwierząt pod rząd = combo.']],
